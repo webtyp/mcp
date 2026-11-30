@@ -15,7 +15,6 @@ type Server struct {
 	mu           sync.RWMutex
 	name         string
 	version      string
-	instructions string
 	tools        map[string]Tool
 	providers    []ToolProvider
 	authorize    model.Authorizer
@@ -160,6 +159,13 @@ func (s *Server) handleListTools(ctx *context.Context, id RequestId) (*listTools
 	return &listToolsResult{Tools: toolsJSON}, nil
 }
 
+const (
+	// errSecondFactor: a caller from the Internet with one factor asked for a non-public tool.
+	errSecondFactor = "forbidden: second factor required"
+	// msgInternalError is what an agent over HTTP reads for an internal tool error (router.WriteError's wording).
+	msgInternalError = "internal error"
+)
+
 func (s *Server) handleToolCall(ctx *context.Context, id RequestId, params CallToolParams) (*Result, *requestError) {
 	s.mu.RLock()
 	tool, ok := s.tools[params.Name]
@@ -169,6 +175,9 @@ func (s *Server) handleToolCall(ctx *context.Context, id RequestId, params CallT
 	}
 
 	userID := ctx.Value(CtxKeyUserID)
+	if tool.Access != model.AccessPublic && ctx.Value(ctxKeyNeedsSecondFactor) == ctxFlagOn {
+		return nil, &requestError{id: id, code: -32001, err: fmt.Err(errSecondFactor)}
+	}
 	switch tool.Access {
 	case model.AccessPublic:
 		// no identity needed: declared on purpose
@@ -192,6 +201,10 @@ func (s *Server) handleToolCall(ctx *context.Context, id RequestId, params CallT
 	req := Request{Params: params, Action: tool.actionByte()}
 	result, err := tool.Execute(ctx, req)
 	if err != nil {
+		if ctx.Value(ctxKeyOverHTTP) == ctxFlagOn && model.KindOf(err) == model.ErrorInternal {
+			s.log("mcp: tool", params.Name, "internal error:", err)
+			return &Result{IsError: true, Content: Text(msgInternalError).Content}, nil
+		}
 		return &Result{IsError: true, Content: Text(err.Error()).Content}, nil
 	}
 	return result, nil

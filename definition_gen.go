@@ -37,15 +37,6 @@ func (m *rpcRequest) DecodeFields(r model.FieldReader) {
 	if v, ok := r.Raw("params"); ok { m.Params = v }
 }
 
-type rpcRequestList []*rpcRequest
-
-func (s *rpcRequestList) Len() int             { return len(*s) }
-func (s *rpcRequestList) At(i int) model.Fielder { return (*s)[i] }
-func (s *rpcRequestList) Append() model.Fielder  { v := &rpcRequest{}; *s = append(*s, v); return v }
-func (s *rpcRequestList) IsNil() bool          { return s == nil }
-func (s *rpcRequestList) EncodeFields(_ model.FieldWriter) {}
-func (s *rpcRequestList) DecodeFields(_ model.FieldReader) {}
-
 func (m *rpcRequest) Validate(action byte) error {
 	return model.ValidateFields(action, m)
 }
@@ -81,57 +72,7 @@ func (m *rpcResponse) DecodeFields(r model.FieldReader) {
 	if v, ok := r.Raw("error"); ok { m.Error = v }
 }
 
-type rpcResponseList []*rpcResponse
-
-func (s *rpcResponseList) Len() int             { return len(*s) }
-func (s *rpcResponseList) At(i int) model.Fielder { return (*s)[i] }
-func (s *rpcResponseList) Append() model.Fielder  { v := &rpcResponse{}; *s = append(*s, v); return v }
-func (s *rpcResponseList) IsNil() bool          { return s == nil }
-func (s *rpcResponseList) EncodeFields(_ model.FieldWriter) {}
-func (s *rpcResponseList) DecodeFields(_ model.FieldReader) {}
-
 func (m *rpcResponse) Validate(action byte) error {
-	return model.ValidateFields(action, m)
-}
-
-type jsonRPCError struct {
-	Code int64
-	Message string
-	Data string
-}
-
-func (m *jsonRPCError) ModelName() string { return "json_rpcerror" }
-
-func (m *jsonRPCError) Wire() bool { return true }
-
-func (m *jsonRPCError) Schema() []model.Field { return jsonRPCErrorModel.Fields }
-
-func (m *jsonRPCError) Pointers() []any { return []any{&m.Code, &m.Message, &m.Data} }
-
-func (m *jsonRPCError) IsNil() bool { return m == nil }
-
-func (m *jsonRPCError) EncodeFields(w model.FieldWriter) {
-	w.Int("code", m.Code)
-	w.String("message", m.Message)
-	if m.Data != "" { w.String("data", m.Data) }
-}
-
-func (m *jsonRPCError) DecodeFields(r model.FieldReader) {
-	if v, ok := r.Int("code"); ok { m.Code = v }
-	if v, ok := r.String("message"); ok { m.Message = v }
-	if v, ok := r.String("data"); ok { m.Data = v }
-}
-
-type jsonRPCErrorList []*jsonRPCError
-
-func (s *jsonRPCErrorList) Len() int             { return len(*s) }
-func (s *jsonRPCErrorList) At(i int) model.Fielder { return (*s)[i] }
-func (s *jsonRPCErrorList) Append() model.Fielder  { v := &jsonRPCError{}; *s = append(*s, v); return v }
-func (s *jsonRPCErrorList) IsNil() bool          { return s == nil }
-func (s *jsonRPCErrorList) EncodeFields(_ model.FieldWriter) {}
-func (s *jsonRPCErrorList) DecodeFields(_ model.FieldReader) {}
-
-func (m *jsonRPCError) Validate(action byte) error {
 	return model.ValidateFields(action, m)
 }
 
@@ -159,15 +100,6 @@ func (m *initializeParams) DecodeFields(r model.FieldReader) {
 	if v, ok := r.String("protocolVersion"); ok { m.ProtocolVersion = v }
 	r.Object("clientInfo", &m.ClientInfo)
 }
-
-type initializeParamsList []*initializeParams
-
-func (s *initializeParamsList) Len() int             { return len(*s) }
-func (s *initializeParamsList) At(i int) model.Fielder { return (*s)[i] }
-func (s *initializeParamsList) Append() model.Fielder  { v := &initializeParams{}; *s = append(*s, v); return v }
-func (s *initializeParamsList) IsNil() bool          { return s == nil }
-func (s *initializeParamsList) EncodeFields(_ model.FieldWriter) {}
-func (s *initializeParamsList) DecodeFields(_ model.FieldReader) {}
 
 func (m *initializeParams) Validate(action byte) error {
 	return model.ValidateFields(action, m)
@@ -197,15 +129,6 @@ func (m *implementationInfo) DecodeFields(r model.FieldReader) {
 	if v, ok := r.String("name"); ok { m.Name = v }
 	if v, ok := r.String("version"); ok { m.Version = v }
 }
-
-type implementationInfoList []*implementationInfo
-
-func (s *implementationInfoList) Len() int             { return len(*s) }
-func (s *implementationInfoList) At(i int) model.Fielder { return (*s)[i] }
-func (s *implementationInfoList) Append() model.Fielder  { v := &implementationInfo{}; *s = append(*s, v); return v }
-func (s *implementationInfoList) IsNil() bool          { return s == nil }
-func (s *implementationInfoList) EncodeFields(_ model.FieldWriter) {}
-func (s *implementationInfoList) DecodeFields(_ model.FieldReader) {}
 
 func (m *implementationInfo) Validate(action byte) error {
 	return model.ValidateFields(action, m)
@@ -238,15 +161,6 @@ func (m *initializeResult) DecodeFields(r model.FieldReader) {
 	r.Object("serverInfo", &m.ServerInfo)
 	if v, ok := r.Raw("capabilities"); ok { m.Capabilities = v }
 }
-
-type initializeResultList []*initializeResult
-
-func (s *initializeResultList) Len() int             { return len(*s) }
-func (s *initializeResultList) At(i int) model.Fielder { return (*s)[i] }
-func (s *initializeResultList) Append() model.Fielder  { v := &initializeResult{}; *s = append(*s, v); return v }
-func (s *initializeResultList) IsNil() bool          { return s == nil }
-func (s *initializeResultList) EncodeFields(_ model.FieldWriter) {}
-func (s *initializeResultList) DecodeFields(_ model.FieldReader) {}
 
 func (m *initializeResult) Validate(action byte) error {
 	return model.ValidateFields(action, m)
@@ -438,15 +352,6 @@ func (m *toolEntry) DecodeFields(r model.FieldReader) {
 	if v, ok := r.Raw("annotations"); ok { m.Annotations = v }
 }
 
-type toolEntryList []*toolEntry
-
-func (s *toolEntryList) Len() int             { return len(*s) }
-func (s *toolEntryList) At(i int) model.Fielder { return (*s)[i] }
-func (s *toolEntryList) Append() model.Fielder  { v := &toolEntry{}; *s = append(*s, v); return v }
-func (s *toolEntryList) IsNil() bool          { return s == nil }
-func (s *toolEntryList) EncodeFields(_ model.FieldWriter) {}
-func (s *toolEntryList) DecodeFields(_ model.FieldReader) {}
-
 func (m *toolEntry) Validate(action byte) error {
 	return model.ValidateFields(action, m)
 }
@@ -476,57 +381,7 @@ func (m *listToolsResult) DecodeFields(r model.FieldReader) {
 	if v, ok := r.String("nextCursor"); ok { m.NextCursor = v }
 }
 
-type listToolsResultList []*listToolsResult
-
-func (s *listToolsResultList) Len() int             { return len(*s) }
-func (s *listToolsResultList) At(i int) model.Fielder { return (*s)[i] }
-func (s *listToolsResultList) Append() model.Fielder  { v := &listToolsResult{}; *s = append(*s, v); return v }
-func (s *listToolsResultList) IsNil() bool          { return s == nil }
-func (s *listToolsResultList) EncodeFields(_ model.FieldWriter) {}
-func (s *listToolsResultList) DecodeFields(_ model.FieldReader) {}
-
 func (m *listToolsResult) Validate(action byte) error {
-	return model.ValidateFields(action, m)
-}
-
-type errorResponse struct {
-	Jsonrpc string
-	Id string
-	Error jsonRPCError
-}
-
-func (m *errorResponse) ModelName() string { return "error_response" }
-
-func (m *errorResponse) Wire() bool { return true }
-
-func (m *errorResponse) Schema() []model.Field { return errorResponseModel.Fields }
-
-func (m *errorResponse) Pointers() []any { return []any{&m.Jsonrpc, &m.Id, &m.Error} }
-
-func (m *errorResponse) IsNil() bool { return m == nil }
-
-func (m *errorResponse) EncodeFields(w model.FieldWriter) {
-	w.String("jsonrpc", m.Jsonrpc)
-	w.Raw("id", m.Id)
-	w.Object("error", &m.Error)
-}
-
-func (m *errorResponse) DecodeFields(r model.FieldReader) {
-	if v, ok := r.String("jsonrpc"); ok { m.Jsonrpc = v }
-	if v, ok := r.Raw("id"); ok { m.Id = v }
-	r.Object("error", &m.Error)
-}
-
-type errorResponseList []*errorResponse
-
-func (s *errorResponseList) Len() int             { return len(*s) }
-func (s *errorResponseList) At(i int) model.Fielder { return (*s)[i] }
-func (s *errorResponseList) Append() model.Fielder  { v := &errorResponse{}; *s = append(*s, v); return v }
-func (s *errorResponseList) IsNil() bool          { return s == nil }
-func (s *errorResponseList) EncodeFields(_ model.FieldWriter) {}
-func (s *errorResponseList) DecodeFields(_ model.FieldReader) {}
-
-func (m *errorResponse) Validate(action byte) error {
 	return model.ValidateFields(action, m)
 }
 

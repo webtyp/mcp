@@ -227,7 +227,6 @@ func TestConcurrent_AddToolAndCallTool(t *testing.T) {
 
 type mockProvider struct {
 	tools []mcp.Tool
-	err   error
 }
 
 func (p *mockProvider) Tools() []mcp.Tool {

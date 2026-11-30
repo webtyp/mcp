@@ -128,6 +128,11 @@ srv, _ := mcp.NewServer(mcp.Config{
 
 Authorization is required — `NewServer` returns error if `Config.Authorize` is nil. Use `mcp.AllowAll` for open access during development.
 
+Over `MountAPI` the gate is the one every `/api` route has: a caller from the Internet with one factor gets
+`forbidden: second factor required` for any tool that is not public, and an internal tool error reaches the agent as
+`internal error` (its text goes to the server's log, as `router.WriteError` does). A domain error (`model.Invalid`,
+`Conflict`, `NotFound`) keeps its message. The webtyp daemon calls `HandleMessage` itself and keeps every text.
+
 ---
 
 ## SSE (Streamable HTTP)

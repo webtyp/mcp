@@ -3,6 +3,7 @@ package mcp
 import (
 	"webtyp.com/context"
 	"webtyp.com/json"
+	"webtyp.com/model"
 	"webtyp.com/router"
 )
 
@@ -16,7 +17,9 @@ func (s *Server) ModelName() string { return s.name }
 //
 // The TRANSPORT route is public; the gate is per-tool, inside HandleMessage, where
 // Tool.Access decides — and its zero value is AccessGuarded, so a tool that declares
-// nothing is already closed. Two reasons it cannot be otherwise:
+// nothing is already closed. The gate is the one /api has: from the Internet a non-public
+// tool needs the second factor, and an internal tool error reaches the agent as
+// «internal error» (the real text goes to the server's log). Two reasons it cannot be otherwise:
 //
 //   - A guarded route would need a Resource, and there is none: /mcp is an envelope
 //     carrying calls to MANY tools, each with its own resource. Naming one would be a
@@ -31,6 +34,10 @@ func (s *Server) MountAPI(r router.Router) {
 	r.Post(MCPPath, func(ctx router.Context) {
 		reqCtx := context.Background()
 		reqCtx.Set(CtxKeyUserID, ctx.UserID())
+		reqCtx.Set(ctxKeyOverHTTP, ctxFlagOn)
+		if router.FromInternet(ctx) && ctx.Assurance() < model.AssuranceMultiFactor {
+			reqCtx.Set(ctxKeyNeedsSecondFactor, ctxFlagOn)
+		}
 		resp := s.HandleMessage(reqCtx, ctx.Body())
 		ctx.SetHeader(headerContentType, mimeJSON)
 		out, known, err := encodeResponse(resp)

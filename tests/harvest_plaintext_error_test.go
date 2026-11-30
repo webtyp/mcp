@@ -27,15 +27,6 @@ func (r *failRecord) Pointers() []any                  { return []any{&r.ID} }
 func (r *failRecord) EncodeFields(w model.FieldWriter) { w.String("id", r.ID) }
 func (r *failRecord) DecodeFields(d model.FieldReader) { r.ID, _ = d.String("id") }
 
-type failRecordList []*failRecord
-
-func (s *failRecordList) Len() int                         { return len(*s) }
-func (s *failRecordList) At(i int) model.Fielder           { return (*s)[i] }
-func (s *failRecordList) Append() model.Fielder            { v := &failRecord{}; *s = append(*s, v); return v }
-func (s *failRecordList) IsNil() bool                      { return s == nil }
-func (s *failRecordList) EncodeFields(_ model.FieldWriter) {}
-func (s *failRecordList) DecodeFields(_ model.FieldReader) {}
-
 type plainTextErrorModule struct{}
 
 func (plainTextErrorModule) ModelName() string { return "plaintext" }

@@ -8,6 +8,14 @@ import (
 const (
 	CtxKeyUserID    = "mcp.user_id"
 	CtxKeySessionID = "mcp.session_id"
+
+	// ctxKeyOverHTTP marks a message that came through MountAPI: an internal tool error is answered as
+	// «internal error», as router.WriteError does for /api. The daemon calls HandleMessage itself and keeps the text.
+	ctxKeyOverHTTP = "mcp.over_http"
+	// ctxKeyNeedsSecondFactor marks a caller from the Internet without a second factor: like every protected /api
+	// route, a non-public tool refuses them.
+	ctxKeyNeedsSecondFactor = "mcp.needs_second_factor"
+	ctxFlagOn               = "1"
 )
 
 func (s *Server) HandleMessage(ctx *context.Context, message []byte) JSONRPCMessage {

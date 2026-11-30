@@ -10,18 +10,6 @@ import (
 	"webtyp.com/model"
 )
 
-type fakeArgs struct{ Value string }
-
-func (a *fakeArgs) IsNil() bool                      { return a == nil }
-func (a *fakeArgs) Schema() []model.Field            { return nil }
-func (a *fakeArgs) Pointers() []any                  { return []any{&a.Value} }
-func (a *fakeArgs) EncodeFields(w model.FieldWriter) { w.String("value", a.Value) }
-func (a *fakeArgs) DecodeFields(r model.FieldReader) {
-	if v, ok := r.String("value"); ok {
-		a.Value = v
-	}
-}
-
 type fakeRecord struct {
 	ID    string
 	Value string

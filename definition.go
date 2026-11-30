@@ -30,16 +30,6 @@ var rpcResponseModel = model.Definition{
 	},
 }
 
-var jsonRPCErrorModel = model.Definition{
-	Name: "json_rpcerror",
-	Wire: true,
-	Fields: model.Fields{
-		{Name: "code", Type: model.Int()},
-		{Name: "message", Type: model.Text()},
-		{Name: "data", Type: model.Text(), OmitEmpty: true},
-	},
-}
-
 var initializeParamsModel = model.Definition{
 	Name: "initialize_params",
 	Wire: true,
@@ -122,16 +112,6 @@ var listToolsResultModel = model.Definition{
 	Fields: model.Fields{
 		{Name: "tools", Type: model.Raw()},
 		{Name: "nextCursor", Type: model.Text(), OmitEmpty: true},
-	},
-}
-
-var errorResponseModel = model.Definition{
-	Name: "error_response",
-	Wire: true,
-	Fields: model.Fields{
-		{Name: "jsonrpc", Type: model.Text()},
-		{Name: "id", Type: model.Raw()},
-		{Name: "error", Type: model.Struct(&jsonRPCErrorModel)},
 	},
 }
 

@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"webtyp.com/mcp"
+	"webtyp.com/model"
 	"webtyp.com/router"
 	"webtyp.com/router/mock"
 )
@@ -21,8 +22,10 @@ type mockContext struct {
 	userID      string
 }
 
-func (m *mockContext) RawQuery() string { return "" }
-func (m *mockContext) Body() []byte { return m.body }
+func (m *mockContext) RawQuery() string           { return "" }
+func (m *mockContext) Value(string) string        { return router.NetworkLocal }
+func (m *mockContext) Assurance() model.Assurance { return model.AssuranceNone }
+func (m *mockContext) Body() []byte               { return m.body }
 func (m *mockContext) GetHeader(key string) string {
 	if m.headers == nil {
 		return ""
