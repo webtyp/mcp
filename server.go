@@ -12,14 +12,14 @@ import (
 )
 
 type Server struct {
-	mu           sync.RWMutex
-	name         string
-	version      string
-	tools        map[string]Tool
-	providers    []ToolProvider
-	authorize    model.Authorizer
-	log          func(messages ...any)
-	SSE          SSEPublisher
+	mu        sync.RWMutex
+	name      string
+	version   string
+	tools     map[string]Tool
+	providers []ToolProvider
+	authorize model.Authorizer
+	log       func(messages ...any)
+	SSE       SSEPublisher
 }
 
 type Config struct {
@@ -142,7 +142,10 @@ func (s *Server) handleListTools(ctx *context.Context, id RequestId) (*listTools
 		if !first {
 			toolsJSON += ","
 		}
-		schema := inputSchemaOf(t.Args)
+		schema := t.InputSchema
+		if schema == "" {
+			schema = EmptyInputSchema
+		}
 		var entryJSON string
 		entry := toolEntry{
 			Name:        t.Name,

@@ -50,7 +50,7 @@ func TestToolSchema_AllFieldTypes_GeneratesCorrectSchemas(t *testing.T) {
 	srv.AddTool(mcp.Tool{
 		Name:        "tool_all_types",
 		Description: "Tool with all field types",
-		Args:        args,
+		InputSchema: mcp.SchemaOf(args),
 		Resource:    "res",
 		Action:      model.Read,
 		Execute: func(ctx *context.Context, req mcp.Request) (*mcp.Result, error) {
@@ -93,7 +93,7 @@ func TestToolSchema_WithArgs_ContainsProperties(t *testing.T) {
 	srv.AddTool(mcp.Tool{
 		Name:        "tool_with_args",
 		Description: "A tool with args",
-		Args:        args,
+		InputSchema: mcp.SchemaOf(args),
 		Resource:    "res",
 		Action:      model.Read,
 		Execute: func(ctx *context.Context, req mcp.Request) (*mcp.Result, error) {
@@ -128,7 +128,7 @@ func TestToolSchema_WithoutArgs_EmptyObject(t *testing.T) {
 	srv.AddTool(mcp.Tool{
 		Name:        "tool_without_args",
 		Description: "A tool without args",
-		Args:        nil,
+
 		Resource:    "res",
 		Action:      model.Read,
 		Execute: func(ctx *context.Context, req mcp.Request) (*mcp.Result, error) {
@@ -151,7 +151,7 @@ func TestToolSchema_NeverNull(t *testing.T) {
 	srv.AddTool(mcp.Tool{
 		Name:        "tool_no_args",
 		Description: "Tool without args",
-		Args:        nil,
+
 		Resource:    "res",
 		Action:      model.Read,
 		Execute: func(ctx *context.Context, req mcp.Request) (*mcp.Result, error) {

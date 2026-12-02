@@ -57,7 +57,7 @@ if err != nil {
 srv.AddTool(mcp.Tool{
     Name:        "search",
     Description: "Search items by query",
-    InputSchema: new(SearchArgs).Schema(),
+    InputSchema: mcp.SchemaOf(&SearchArgs{}),
     Resource:    "items",
     Action:      'r',
     Execute:     handleSearch,
@@ -82,105 +82,27 @@ http.HandleFunc(mcp.MCPPath, func(w http.ResponseWriter, r *http.Request) {
 
 ---
 
-## Calling tools (Client)
+## Tools an AI agent may use on an app's data
 
-Views should depend on `router.Caller` and use `mcp.NewCaller` to invoke tools. This adapter handles the MCP JSON-RPC envelope, allowing the view to pass a typed `router.Operation` and receive unwrapped result bytes.
-
-```go
-import (
-    "webtyp.com/mcp"
-    "webtyp.com/router"
-)
-
-// 1. Composition root: wire the client and adapter
-client := mcp.NewClient("https://api.myserver.com", "my-bearer-token")
-caller := mcp.NewCaller(client)
-
-// 2. View: depend on router.Caller only
-func MyView(c router.Caller) {
-    var out PageList
-    op := router.Operation{Module: "docs", Entity: "page", Action: model.Read} // tool "docs.page.read"
-    c.Call(op, &SearchArgs{Query: "mcp"}, &out, func(err error) {
-        if err != nil {
-            // handles transport, protocol and tool errors
-            return
-        }
-        // out holds the decoded tool content
-    })
-}
-```
-
----
-
-## Authorization (RBAC)
-
-`mcp` delegates identity resolution to the host and only handles per-tool RBAC.
-
-```go
-// The Authorize function signature expected by mcp
-type Authorize func(userID, resource, action string) bool
-
-// Example implementation (e.g. using webtyp/user)
-srv, _ := mcp.NewServer(mcp.Config{
-    Authorize: user.Can,
-}, providers)
-```
-
-Authorization is required — `NewServer` returns error if `Config.Authorize` is nil. Use `mcp.AllowAll` for open access during development.
-
-Over `MountAPI` the gate is the one every `/api` route has: a caller from the Internet with one factor gets
-`forbidden: second factor required` for any tool that is not public, and an internal tool error reaches the agent as
-`internal error` (its text goes to the server's log, as `router.WriteError` does). A domain error (`model.Invalid`,
-`Conflict`, `NotFound`) keeps its message. The webtyp daemon calls `HandleMessage` itself and keeps every text.
-
----
-
-## SSE (Streamable HTTP)
-
-Optional streaming via `SSEPublisher` interface. The consumer creates the SSE server and injects it:
-
-```go
-import "webtyp.com/sse"
-
-sseServer := sse.New()
-
-srv, err := mcp.NewServer(mcp.Config{
-    Name:      "my-server",
-    Version:   "1.0.0",
-    Authorize: mcp.AllowAll,
-    SSE:       sseServer, // *sse.SSEServer satisfies mcp.SSEPublisher
-}, providers)
-```
-
----
-
-## WASM / Browser
-
-The protocol core compiles with TinyGo. Server-only files (`//go:build !wasm`) are excluded automatically.
-
-In browser mode, call the handler directly — no HTTP server needed:
-
-```go
-srv, err := mcp.NewServer(config, providers)
-response := srv.HandleMessage(&ctx, message)
-```
+The app opens entities in `appkit.App.OpenToAgents`; `appkit` builds each tool with `webtyp.com/agenttools` and hands
+them to `mcp.Tools{}` (`backend.Backend{Agents: mcp.Tools{}}`). `mcp` only speaks the protocol: it knows no entity.
 
 ---
 
 ## API Reference
 
-MCP is the agents' surface; browsers call operations through `webtyp.com/rpc`; list in the app's `config/mcp.go` exactly what an agent may call.
+MCP is the agents' surface; browsers call operations through `webtyp.com/rpc`.
 
 | Symbol | Description |
 |--------|-------------|
-| `HarvestOps(pub, expose, modules...)` | Build a `ToolProvider` with only the exposed operations; a write tool publishes its change on `pub` after the commit (`nil` = nobody listens). An op that `RequiresMFA` cannot be exposed. Each tool is named `<module>.<entity>.<create\|read\|update\|delete>` (`mcp.ToolNameOf(router.Operation{…})`). |
+| `Tools{}.MountTools(r, name, authorize, tools)` | Mount the MCP server with the tools the app opened (`appkit` calls it) |
+| `SchemaOf(args)` | JSON Schema of a Go type's fields, for `Tool.InputSchema` |
 | `NewServer(config, providers)` | Create MCP server — returns `(*Server, error)` |
 | `NewClient(baseURL, authToken)` | Create MCP client |
-| `NewCaller(client)` | Adapt `*Client` to `router.Caller` (recommended for views) |
 | `Server.AddTool(tool)` | Register a single tool |
 | `Server.HandleMessage(ctx, msg)` | Process JSON-RPC message (WASM-safe) |
 | `Server.MountAPI(router)` | Mount MCP endpoint on a `router.Router` |
-| `Tool{Name, Description, InputSchema, Resource, Action, Public, Execute}` | Tool definition |
+| `Tool{Name, Description, InputSchema, Destructive, Resource, Action, Access, Execute}` | Tool definition; `Destructive` → `destructiveHint`, `Action == Read` → `readOnlyHint` |
 | `AllowAll` | Helper for open access (dev/tests) |
 | `Request.Bind(target)` | Decode + validate arguments |
 | `Text(s)` | Create text result |

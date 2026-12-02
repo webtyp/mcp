@@ -17,14 +17,19 @@ type Request struct {
 type Tool struct {
 	Name        string
 	Description string
-	Args        model.Fielder  // model of tool arguments (ormc-generated); nil = no args
+	// InputSchema is the JSON Schema of the arguments; empty = no arguments. A tool whose arguments are a Go type
+	// writes InputSchema: mcp.SchemaOf(&SearchArgs{}); webtyp.com/agenttools gives it already built.
+	InputSchema string
+	// Destructive tells the client the tool may delete or overwrite what the person cannot get back, so it asks the
+	// person first (MCP destructiveHint).
+	Destructive bool
 	Resource    model.Resource // required with AccessGuarded; must be empty otherwise
 	// Action es obligatoria con AccessGuarded (es la mitad del permiso que se
 	// comprueba) y debe ser cero con AccessAuthenticated/AccessPublic, donde
 	// no hay recurso sobre el que actuar. Ver AddTool.
-	Action      model.Action
-	Access      model.Access   // zero = model.AccessGuarded: identity AND permission
-	Execute     func(ctx *context.Context, req Request) (*Result, error)
+	Action  model.Action
+	Access  model.Access // zero = model.AccessGuarded: identity AND permission
+	Execute func(ctx *context.Context, req Request) (*Result, error)
 }
 
 // actionByte is the CRUD letter of a single action, for the ormc Validate boundary.
@@ -62,16 +67,22 @@ type ToolProvider interface {
 	Tools() []Tool
 }
 
-// readOnlyAnnotations is the MCP tool annotation that tells a client the tool changes nothing.
-// A client (for example webtyp/agent) may run such a tool without asking the user first.
-const readOnlyAnnotations = `{"readOnlyHint":true}`
+// The MCP tool annotations: a client (for example webtyp/agent) may run a read-only tool without asking the person,
+// and asks first before a destructive one.
+const (
+	readOnlyAnnotations    = `{"readOnlyHint":true}`
+	destructiveAnnotations = `{"destructiveHint":true}`
+)
 
-// annotationsOf declares a tool read-only only when its Action is exactly model.Read. Every
-// other tool, including public and authenticated ones that carry no Action, is announced
-// without the hint, which MCP defines as "may modify": closed by default.
+// annotationsOf declares a tool read-only only when its Action is exactly model.Read, and destructive when it says so.
+// Every other tool, including public and authenticated ones that carry no Action, is announced without hints, which
+// MCP defines as "may modify": closed by default.
 func annotationsOf(t Tool) string {
-	if t.Action == model.Read {
+	switch {
+	case t.Action == model.Read:
 		return readOnlyAnnotations
+	case t.Destructive:
+		return destructiveAnnotations
 	}
 	return ""
 }

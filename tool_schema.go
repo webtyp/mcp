@@ -7,7 +7,10 @@ import (
 
 const EmptyInputSchema = `{"type":"object","properties":{}}`
 
-func inputSchemaOf(m model.Fielder) string {
+// SchemaOf is the JSON Schema of a Go type's fields (type and required), for Tool.InputSchema.
+//
+//	mcp.Tool{Name: "search", InputSchema: mcp.SchemaOf(&SearchArgs{}), …}
+func SchemaOf(m model.Fielder) string {
 	if m == nil {
 		return EmptyInputSchema
 	}

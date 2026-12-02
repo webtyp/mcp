@@ -7,19 +7,17 @@ import (
 	"webtyp.com/context"
 	"webtyp.com/mcp"
 	"webtyp.com/model"
-	"webtyp.com/router"
 )
 
 // A local client is the HTTP client without the network: the same requests reach the same
-// server and come back the same way, so a router.Caller over it decodes ops exactly as over HTTP.
+// server and come back the same way.
 func TestLocalClient_SameAnswersAsHTTP(t *testing.T) {
-	opRead := toolOf("fake", &fakeRecord{}, model.Read)
-	provider, err := mcp.HarvestOps(nil, []mcp.ToolName{opRead}, fakeModule{})
-	if err != nil {
-		t.Fatalf("HarvestOps: %v", err)
-	}
+	tool := mcp.Tool{Name: "catalog.specialty.read", Description: "Find specialty.", Resource: "specialty", Action: model.Read,
+		Execute: func(ctx *context.Context, req mcp.Request) (*mcp.Result, error) {
+			return mcp.Text("echo:" + req.Params.Arguments), nil
+		}}
 	srv, err := mcp.NewServer(mcp.Config{Name: "test-server", Version: "1.0.0", Authorize: mcp.AllowAll},
-		[]mcp.ToolProvider{provider})
+		[]mcp.ToolProvider{toolList{tool}})
 	if err != nil {
 		t.Fatalf("mcp.NewServer: %v", err)
 	}
@@ -32,18 +30,24 @@ func TestLocalClient_SameAnswersAsHTTP(t *testing.T) {
 		}
 		list = body
 	})
-	wantTool := string(opRead)
-	if !strings.Contains(string(list), wantTool) {
-		t.Fatalf("tools/list = %s, want %s", list, wantTool)
+	if !strings.Contains(string(list), tool.Name) {
+		t.Fatalf("tools/list = %s, want %s", list, tool.Name)
 	}
 
-	var out fakeRecordList
-	done := make(chan error, 1)
-	mcp.NewCaller(client).Call(router.Operation{Module: "fake", Entity: "fake_rec", Action: model.Read}, nil, &out, func(err error) { done <- err })
-	if err := <-done; err != nil {
-		t.Fatalf("caller.Call: %v", err)
-	}
-	if len(out) != 1 || out[0].Value != "echo:" {
-		t.Errorf("out = %+v, want echo:", out)
+	var got []byte
+	params := &mcp.CallToolParams{Name: tool.Name, Arguments: `{"search":"pe"}`}
+	client.Call(context.Background(), string(mcp.MethodToolsCall), params, func(body []byte, err error) {
+		if err != nil {
+			t.Fatalf("tools/call: %v", err)
+		}
+		got = body
+	})
+	if !strings.Contains(string(got), `echo:{\"search\":\"pe\"}`) {
+		t.Errorf("tools/call = %s", got)
 	}
 }
+
+// toolList is a ToolProvider with a fixed list.
+type toolList []mcp.Tool
+
+func (l toolList) Tools() []mcp.Tool { return l }

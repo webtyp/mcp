@@ -430,14 +430,14 @@ func TestToolCall_ArgumentsAsObject(t *testing.T) {
 
 // TestListTools_InputSchemaIsObject verifies that tools/list returns inputSchema
 // as an inline JSON object, not as a quoted JSON string.
-// Schema is generated from Args model, never as a raw string.
+// Schema comes from mcp.SchemaOf(args) and is emitted inline.
 func TestListTools_InputSchemaIsObject(t *testing.T) {
 	srv, _ := mcp.NewServer(mcp.Config{Name: "test", Version: "1.0.0", Authorize: mcp.AllowAll}, nil)
 	args := &mockArgsWithBoolAndString{}
 	srv.AddTool(mcp.Tool{
 		Name:        "search",
 		Description: "Search something",
-		Args:        args,
+		InputSchema: mcp.SchemaOf(args),
 		Resource:    "items",
 		Action:      model.Read,
 		Execute: func(ctx *context.Context, req mcp.Request) (*mcp.Result, error) {

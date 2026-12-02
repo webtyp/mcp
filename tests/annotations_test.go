@@ -34,6 +34,20 @@ func TestListTools_ReadOnlyHintOnlyForReadTools(t *testing.T) {
 	}
 }
 
+// A tool that may delete what the person cannot get back says so (destructiveHint), so the client asks first.
+func TestListTools_DestructiveHint(t *testing.T) {
+	srv, _ := mcp.NewServer(mcp.Config{Name: "test", Version: "1.0.0", Authorize: mcp.AllowAll}, nil)
+	ok := func(ctx *context.Context, req mcp.Request) (*mcp.Result, error) { return mcp.Text("ok"), nil }
+	if err := srv.AddTool(mcp.Tool{Name: "delete_specialty", Resource: "specialty", Action: model.Delete, Destructive: true, Execute: ok}); err != nil {
+		t.Fatal(err)
+	}
+	var ctx context.Context
+	body := encodeResponse(srv.HandleMessage(&ctx, []byte(`{"jsonrpc":"2.0","id":"1","method":"tools/list","params":{}}`)))
+	if !contains(body, `"annotations":{"destructiveHint":true}`) {
+		t.Errorf("a destructive tool must carry destructiveHint:\n%s", body)
+	}
+}
+
 func count(s, sub string) int {
 	n := 0
 	for i := 0; i+len(sub) <= len(s); i++ {

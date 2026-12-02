@@ -44,7 +44,6 @@ Consumer (webtyp/app)
 
 View (Browser/WASM)
     │
-    └─ NewCaller(*Client) → router.Caller
               │
               ├─ translates logical op to "tools/call"
               ├─ unwraps MCP Result.Content
@@ -104,13 +103,12 @@ SSE is optional — when `Config.SSE` is nil, no streaming occurs.
 | `mount.go` | `router.APIModule` implementation (`ModelName`, `MountAPI`) |
 | `mcp_auth.go` | `Authorize` type + `AllowAll` helper |
 | `server_sse.go` | `SSEPublisher` interface (build `!wasm`) |
-| `tools.go` | `Tool` (Args is typed model source of inputSchema), `Request`, `Request.Bind`, `Text`, `FilterFunc`, `ToolProvider` |
+| `tools.go` | `Tool` (`InputSchema` string, `Destructive`), `SchemaOf`, `Request`, `Request.Bind`, `Text`, `FilterFunc`, `ToolProvider` |
 | `tool_schema.go` | `inputSchemaOf`, `jsonSchemaType`, `EmptyInputSchema` — generates valid JSON Schema from `model.Fielder` |
 | `types.go` | JSON-RPC 2.0 types: `JSONRPCMessage`, `JSONRPCRequest`, `JSONRPCNotification`, `JSONRPCResponseStruct`, `JSONRPCError`, `Result`, error codes, MCP methods |
 | `model.go` | ORM model definitions: `rpcRequest`, `rpcResponse`, `initializeParams`, `callToolParams`, etc. |
 | `model_orm.go` | Generated ORM code: `Schema()`, `Pointers()`, `Validate()` for all models |
 | `client.go` | `Client`: MCP client (`Call`, `Dispatch`) using `webtyp/fetch` |
-| `caller.go` | `NewCaller`: `router.Caller` adapter for views |
 | `provider.go` | `Loggable` interface |
 | `constants.go` | HTTP header constants, content type constants |
 | `errors.go` | Error variables and `NewError` helper |

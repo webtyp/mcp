@@ -9,8 +9,8 @@ import (
 
 func TestTools_MountsTheMCPEndpoint(t *testing.T) {
 	r := &mock.Router{}
-	if err := (mcp.Tools{}).MountTools(r, "app", mcp.AllowAll, nil, nil); err != nil {
-		t.Fatalf("Tools with nothing allowed still mounts the endpoint, got %v", err)
+	if err := (mcp.Tools{}).MountTools(r, "app", mcp.AllowAll, nil); err != nil {
+		t.Fatalf("Tools with no tool still mounts the endpoint, got %v", err)
 	}
 	routes := r.Routes()
 	if len(routes) != 1 || routes[0].Path != mcp.MCPPath {
@@ -19,7 +19,7 @@ func TestTools_MountsTheMCPEndpoint(t *testing.T) {
 }
 
 func TestTools_NeedsAnAuthorizer(t *testing.T) {
-	if err := (mcp.Tools{}).MountTools(&mock.Router{}, "app", nil, nil, nil); err == nil {
+	if err := (mcp.Tools{}).MountTools(&mock.Router{}, "app", nil, nil); err == nil {
 		t.Fatal("a nil Authorize must be an error: the server would decide nothing")
 	}
 }

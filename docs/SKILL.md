@@ -26,7 +26,7 @@ srv.AddTool(Tool)                                // register at runtime
 // Tool definition
 mcp.Tool{
     Name, Description string
-    InputSchema string   // JSON schema from ormc: new(Args).Schema()
+    InputSchema string   // JSON Schema: mcp.SchemaOf(&Args{}), or built by webtyp.com/agenttools
     Resource    string   // RBAC resource e.g. "catalog"
     Action      byte     // 'c','r','u','d'
     Public      bool     // explicit: accessible without identity
@@ -50,7 +50,6 @@ mcp.AllowAll               // helper: always returns true (dev/tests)
 
 // Client (WASM-safe, uses webtyp/fetch)
 c := mcp.NewClient("http://host", "")   // authToken: "" = open/unauthenticated
-caller := mcp.NewCaller(c) // recommended adapter for views (implements router.Caller)
 op := router.Operation{Module: "docs", Entity: "page", Action: model.Read} // tool "docs.page.read"
 caller.Call(op, &args, &out, func(err error){})
 caller.Dispatch(op, &args)
@@ -68,7 +67,7 @@ type MyProvider struct{ db *postgres.DB }
 func (p *MyProvider) Tools() []mcp.Tool {
     return []mcp.Tool{{
         Name: "my_tool", Resource: "items", Action: 'r',
-        InputSchema: new(MyArgs).Schema(),
+        InputSchema: mcp.SchemaOf(&MyArgs{}),
         Execute: p.handle,
     }}
 }
@@ -110,13 +109,11 @@ MCP is the agents' surface; browsers call operations through `webtyp.com/rpc`; l
 
 | File | Role |
 |------|------|
-| `harvest.go` | `HarvestOps(pub, expose, modules...)` — builds a `ToolProvider` from `crud.Module`s with ONLY the operations named in expose; a write tool announces through `pub` after the commit. Tool names are `<module>.<entity>.<create|read|update|delete>` (`ToolNameOf(router.Operation{…})`) |
 | `server.go` | `Server`, `NewServer`, handlers (init/ping/list/call) |
 | `request_handler.go` | `HandleMessage` dispatch, JSON extraction, context keys |
 | `mcp_auth.go` | `Authorize` type + `AllowAll` helper |
 | `tools.go` | `Tool`, `Request`, `Request.Bind`, `Text`, `ToolProvider` |
 | `client.go` | `Client` for WASM frontend use |
-| `caller.go` | `NewCaller`: `router.Caller` adapter for views |
 | `publish_sse.go` | `SSEPublisher` interface |
 | `model.go` | JSON-RPC 2.0 type definitions (ormc annotated) |
 | `model_orm.go` | Generated: `Schema()`, `Pointers()`, `Validate()` |
