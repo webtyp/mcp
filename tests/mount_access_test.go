@@ -6,7 +6,7 @@ import (
 	"webtyp.com/context"
 	"webtyp.com/mcp"
 	"webtyp.com/model"
-	"webtyp.com/router/mock"
+	"webtyp.com/router/backend/mock"
 )
 
 // The /mcp route must declare its access EXPLICITLY. Left unannotated it falls into the

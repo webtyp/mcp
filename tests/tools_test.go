@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"webtyp.com/mcp"
-	"webtyp.com/router/mock"
+	"webtyp.com/router/backend/mock"
 )
 
 func TestTools_MountsTheMCPEndpoint(t *testing.T) {

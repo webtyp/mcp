@@ -9,7 +9,7 @@ import (
 	"webtyp.com/mcp"
 	"webtyp.com/model"
 	"webtyp.com/router"
-	"webtyp.com/router/mock"
+	"webtyp.com/router/backend/mock"
 )
 
 const callGuarded = `{"jsonrpc":"2.0","id":"1","method":"tools/call","params":{"name":"guarded","arguments":{}}}`
