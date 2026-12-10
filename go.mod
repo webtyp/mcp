@@ -10,7 +10,7 @@ require (
 	webtyp.com/json v0.5.40
 	webtyp.com/model v0.2.33
 	webtyp.com/router v0.5.22
-	webtyp.com/unixid v0.3.1
+	webtyp.com/unixid v0.3.6
 )
 
 require webtyp.com/time v0.6.8
