@@ -9,17 +9,18 @@ require (
 	webtyp.com/fmt v1.0.4
 	webtyp.com/json v0.5.40
 	webtyp.com/model v0.2.36
-	webtyp.com/router v0.5.28
-	webtyp.com/unixid v0.3.7
+	webtyp.com/router v0.5.29
+	webtyp.com/unixid v0.3.8
 )
 
-require webtyp.com/time v0.6.8
+require webtyp.com/time v0.6.9
 
 require (
 	webtyp.com/calendar v0.1.1 // indirect
 	webtyp.com/escape v0.1.0 // indirect
 	webtyp.com/filepath v0.1.3 // indirect
 	webtyp.com/files v0.0.4 // indirect
+	webtyp.com/js v0.1.14 // indirect
 )
 
 // Local dev: Encode/Decode (standard, padded base64) were just added and
